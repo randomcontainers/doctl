@@ -18,7 +18,7 @@ upstream:
   tag-pattern: '^v(\d+\.\d+\.\d+)$'
   version-template: '{1}'
   versioning: semver
-  version: 2.16.0
+  version: 2.17.0
   # A git archive of the release tag, attached to each release and listed in
   # the release's checksums file.
   artifact:
@@ -26,7 +26,7 @@ upstream:
     checksums:
       url: https://github.com/digitalocean/doctl/releases/download/v{version}/doctl-{version}-checksums.sha256
       algorithm: sha256
-    sha256: d2f09e92e747bf24bf87f1ba98ea44b972451bde1bb9d8bb7db195cc7457bc84
+    sha256: a57c3cb02b55c27023bde457523e88df0781d504618a5f5de5f3e37f41df66df
 image:
   entrypoint: [doctl]
   cmd: [--help]
