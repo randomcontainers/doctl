@@ -171,7 +171,7 @@ Each platform image also carries an SPDX SBOM that lists every distro package wi
 docker buildx imagetools inspect ghcr.io/randomcontainers/doctl:latest --format '{{ json .SBOM }}'
 ```
 
-doctl attaches a source tarball, `doctl-<version>-source.tar.gz`, to each release; it is a git archive of the release tag. The SHA-256 in `package.yml` is checked against the release's checksums file, `doctl-<version>-checksums.sha256`, when a version is picked up, and the build checks the tarball against it before compiling. The Go toolchain is downloaded from Go's release server (dl.google.com, as linked from go.dev/dl) and checked against the SHA-256 in the Dockerfile. The tarball also contains the Go modules in `vendor/`; the build does not use them and downloads the modules from the Go module proxy instead, checked against doctl's `go.sum`. `buildinfo` records the commit named in the tarball's header and the Go modules.
+doctl attaches a source tarball, `doctl-<version>-source.tar.gz`, to each release; it is a git archive of the release tag. The SHA-256 in `package.yml` is checked against the release's checksums file, `doctl-<version>-checksums.sha256`, when a version is picked up, and the build checks the tarball against it before compiling. The Go toolchain is downloaded from Go's release server (dl.google.com, as linked from go.dev/dl) and checked against the SHA-256 in `package.yml` and against its signature, made with Google's Linux package signing key (fingerprint `EB4C 1BFD 4F04 2F6D DDCC EC91 7721 F63B D38B 4796`, kept in [keys/google-linux.gpg](keys/google-linux.gpg)). The tarball also contains the Go modules in `vendor/`; the build does not use them and downloads the modules from the Go module proxy instead, checked against doctl's `go.sum`. `buildinfo` records the commit named in the tarball's header and the Go modules.
 
 Image scanners read the list of Go modules from the `doctl` binary. doctl's `go.mod` pins old versions of several modules, among them Docker, containerd, BuildKit, `golang.org/x/crypto` and `golang.org/x/net`, so scanners report advisories against them. Many of those advisories concern packages that doctl does not compile in, such as the Docker daemon, containerd's CRI plugin and BuildKit's builder. Others concern packages it does use, such as `golang.org/x/crypto/ssh` and `golang.org/x/net/html`, and go away when doctl raises those modules. The images use the module versions in doctl's `go.mod` and change only the Go release.
 
@@ -179,7 +179,7 @@ Image scanners read the list of Go modules from the `doctl` binary. doctl's `go.
 
 The project checks the releases of [digitalocean/doctl](https://github.com/digitalocean/doctl/releases) every 15 minutes. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the release's checksums file, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
 
-doctl's own binaries keep the Go release they were built with until the next doctl release. These images are compiled with the Go release pinned in the Dockerfiles instead, which is raised by hand when Go publishes a security release, and each raise rebuilds the images of the current version. A doctl release that needs a newer Go than the pin does not build until the pin is raised.
+doctl's own binaries keep the Go release they were built with until the next doctl release. These images follow Go's stable releases instead. Each new stable release is committed to `package.yml` once it is a day old, and the images are rebuilt with it. A doctl release that needs a newer Go than the pinned one does not build until the pin moves.
 
 The images of the current version are also rebuilt when the Ubuntu or Alpine base image changes, the default ones when a new OpenSSH client image is published, and all of them at least every 7 days, so distro security fixes reach the current tags.
 
@@ -189,6 +189,10 @@ The images of the current version are also rebuilt when the Ubuntu or Alpine bas
 docker build -f Dockerfile.ubuntu --target slim \
   --build-arg VERSION=<version> \
   --build-arg SOURCE_SHA256=<sha256 from package.yml> \
+  --build-arg GO_AMD64_VERSION=<go-amd64 version from package.yml> \
+  --build-arg GO_AMD64_SHA256=<go-amd64 sha256 from package.yml> \
+  --build-arg GO_ARM64_VERSION=<go-arm64 version from package.yml> \
+  --build-arg GO_ARM64_SHA256=<go-arm64 sha256 from package.yml> \
   -t doctl:local .
 ```
 
@@ -204,7 +208,7 @@ doctl is released under the [Apache License 2.0](https://github.com/digitalocean
 
 The image's license label is `Apache-2.0 AND MIT AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND ISC AND OFL-1.1`. The license files are in `/usr/local/share/randomcontainers/doctl/licenses/`, with one directory per Go module. The font's license and copyright notices are in chroma's directory: in `COPYING` for chroma 2.24.0 and later, and in `formatters/svg/OFL-1.1.txt` for older releases, which have them only at the top of the font's Go source file. The directory of `github.com/opencontainers/go-digest` also has its `LICENSE.docs` (CC-BY-SA-4.0), which covers go-digest's documentation. The documentation is not compiled into `doctl`, so CC-BY-SA-4.0 is not in the label.
 
-MPL-2.0 requires whoever distributes a binary built from MPL-2.0 files to make their source available to its recipients. The source zips of those modules, downloaded from the Go module proxy and checked against `go.sum`, are in `/usr/local/share/randomcontainers/doctl/mpl-sources/`, and `/usr/local/share/randomcontainers/doctl/source` lists them after the link to doctl's source tarball.
+MPL-2.0 requires whoever distributes a binary built from MPL-2.0 files to make their source available to its recipients. The source zips of those modules, downloaded from the Go module proxy and checked against `go.sum`, are in `/usr/local/share/randomcontainers/doctl/mpl-sources/`, and `/usr/local/share/randomcontainers/doctl/source` lists them after the links to doctl's source and the Go release.
 
 The default image adds the OpenSSH client (`SSH-OpenSSH AND MIT`); see [randomcontainers/openssh-client](https://github.com/randomcontainers/openssh-client#licenses) for its sources and license files. The packages from Ubuntu or Alpine keep their own licenses. The SBOM lists them.
 
