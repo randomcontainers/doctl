@@ -177,7 +177,7 @@ Image scanners read the list of Go modules from the `doctl` binary. doctl's `go.
 
 ## Updates
 
-The project checks the releases of [digitalocean/doctl](https://github.com/digitalocean/doctl/releases) every 15 minutes. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the release's checksums file, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
+The project checks the releases of [digitalocean/doctl](https://github.com/digitalocean/doctl/releases) several times a day. A release is picked up once it is 24 hours old; pre-releases are skipped. Its source tarball is checked against the release's checksums file, the new version and the tarball's SHA-256 are committed to `package.yml`, and the images are rebuilt. Only the newest release is built; tags of older versions stay as they were last built.
 
 doctl's own binaries keep the Go release they were built with until the next doctl release. These images follow Go's stable releases instead. Each new stable release is committed to `package.yml` once it is a day old, and the images are rebuilt with it. A doctl release that needs a newer Go than the pinned one does not build until the pin moves.
 
