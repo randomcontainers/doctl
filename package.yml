@@ -18,7 +18,7 @@ upstream:
   tag-pattern: '^v(\d+\.\d+\.\d+)$'
   version-template: '{1}'
   versioning: semver
-  version: 2.19.0
+  version: 2.20.0
   # A git archive of the release tag, attached to each release and listed in
   # the release's checksums file.
   artifact:
@@ -26,7 +26,7 @@ upstream:
     checksums:
       url: https://github.com/digitalocean/doctl/releases/download/v{version}/doctl-{version}-checksums.sha256
       algorithm: sha256
-    sha256: f03dc7f32bd6c4f4b2e9eeb7a08712236beb79eff79671669f723cc02c00d273
+    sha256: 364c42f3af80bf7582cbada74e7e4966f71767d09b56b73a3c6c0a4ddd06359c
   extra-artifacts:
     # Go for each architecture, signed with Google's Linux package signing key
     # in keys/google-linux.gpg. The reconciler moves version and sha256 to each
